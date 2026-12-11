@@ -35,3 +35,15 @@ they are never downloaded into this repo, the VM or the Docker image.
    the running app's `/accuracy`.
 5. Better → new checkpoint version, `docker build`, push `:latest` and `:build-N`, replace the container,
    print `model deployed`. Otherwise print `model rejected` and change nothing.
+
+## Results
+
+| | Value |
+|---|---|
+| First training (Part I) | 20 epochs, 47.7 min on 2x T4, top-1 = **0.8865** on 20,200 test images |
+| Epoch time | 1 GPU: 277.7 s, 2 GPUs (DDP): 134.0 s, speedup 2.07x |
+| Retrain (Jenkins build #1, batch_00) | 5 epochs on 31,000 images, Kaggle run 14.3 min, top-1 = 0.8860 -> model rejected |
+| /predict on 200 random test images | 178/200 = 0.890 |
+
+App: http://54.160.195.36:8000/accuracy | Jenkins: http://54.160.195.36:8080/job/PDC-FA23-BCS-075/
+

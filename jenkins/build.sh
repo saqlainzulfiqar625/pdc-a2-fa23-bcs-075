@@ -67,7 +67,7 @@ done
 kaggle kernels output "$KERNEL" -p "$WORK/out"
 ls -la "$WORK/out"
 cat "$WORK/out/metrics.json"
-grep -E "GPU count|TEST top-1|epoch " "$WORK"/out/*.log 2>/dev/null | tail -n 12 || true
+python3 -c "import json,sys; [print(e['data'], end='') for e in json.load(open(sys.argv[1])) if any(k in e['data'] for k in ('GPU count', 'pre-resized', 'epoch ', 'TEST', 'finished'))]" "$WORK"/out/*.log || true
 
 # ---------------------------------------------------------------- gate
 NEW_ACC=$(python3 -c "import json;print(json.load(open('$WORK/out/metrics.json'))['accuracy'])")

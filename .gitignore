@@ -1,0 +1,6 @@
+model/
+.work/
+__pycache__/
+*.pyc
+secrets*
+report/

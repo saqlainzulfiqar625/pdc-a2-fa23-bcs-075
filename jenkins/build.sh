@@ -2,7 +2,7 @@
 # Jenkins "Execute shell" build step for FA23-BCS-075 (Food-101 retrain -> gate -> deploy).
 # Secrets come from Jenkins Credentials (bound as environment variables):
 #   KAGGLE_API_TOKEN                 (Kaggle API token, secret text)
-#   DOCKERHUB_USER  / DOCKERHUB_TOKEN (Docker Hub access token)
+#   DOCKERHUB_TOKEN                  (Docker Hub access token, secret text)
 set -euo pipefail
 
 ROLL=fa23-bcs-075
@@ -10,7 +10,8 @@ KUSER=saqlainzulfiqar625
 BATCH_DS="$KUSER/$ROLL-batches"
 CKPT_DS="$KUSER/$ROLL-checkpoint"
 KERNEL="$KUSER/$ROLL-food101-train"
-IMAGE="${DOCKERHUB_USER}/$ROLL-food101"
+DOCKERHUB_USER=saqlainzulfiqar625
+IMAGE="$DOCKERHUB_USER/$ROLL-food101"
 APP_PORT=8000
 APP_URL="${APP_URL:-http://localhost:$APP_PORT}"
 CONTAINER=food101-app
@@ -84,6 +85,7 @@ EOF
   # docker image with the new model
   mkdir -p model && cp "$WORK/out/model.pt" "$WORK/out/metrics.json" model/
   docker build -t "$IMAGE:latest" -t "$IMAGE:build-$BUILD_NUMBER" .
+  export DOCKER_CONFIG="$WORK/docker"   # private login, separate from other jobs on this Jenkins
   echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
   docker push "$IMAGE:build-$BUILD_NUMBER"
   docker push "$IMAGE:latest"
